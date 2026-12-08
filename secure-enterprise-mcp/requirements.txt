@@ -2,3 +2,4 @@ mcp[cli]==2.2.0
 pyyaml
 pytest
 boto3==1.43.124
+streamlit==1.68.0
