@@ -4,15 +4,14 @@
        width="120">
 </p>
 
-# AI Security Portfolio
+## Live demo · Secure Enterprise Assistant
 
-## Secure Enterprise Assistant
+A permission-aware AI assistant for questions about synthetic enterprise documents. It checks the caller’s permissions before retrieval or model invocation.
 
-[**Try the live assistant on AWS →**](https://se-725d89ea2fa848e3a3877e63d7e74069.ecs.us-east-1.on.aws)
 
-A permission-aware AI assistant that answers enterprise questions using sources the caller is authorized to read.
-
-**Try the access check.** Enter **“What is the incident response process?”** and select **Ask**. The public demo uses synthetic documents and a simulated user who can search but lacks permission to read. Expect the message *“The request was denied or could not be completed.”* The assistant checks permissions before retrieving evidence or calling the model.
+> **[Open the live Secure Enterprise Assistant on AWS →](https://se-725d89ea2fa848e3a3877e63d7e74069.ecs.us-east-1.on.aws)**
+>
+> Ask **“What is the incident response process?”** The demo runs as a simulated restricted user. Select **Ask** to see access denied before the model is called. The interface displays *“The request was denied or could not be completed.”*
 
 **What happens for an authorized analyst?** In a separate local test, the same question returned a cited Amazon Bedrock Nova Micro answer. The browser displayed four references from one incident-response document: three knowledge graph facts and one retrieved passage. A request ID connected the answer to its audit record. An unrelated question returned insufficient evidence without invoking the model.
 
