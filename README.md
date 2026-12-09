@@ -1,21 +1,30 @@
 <p align="center">
   <img src="./.assets/ai-security-portfolio.png"
        alt="AI Security Portfolio"
-       width="220">
+       width="120">
 </p>
 
-<p align="center">
-  <strong>Secure Enterprise AI Systems · IAM · Privacy Engineering · Audit and Data Lineage</strong>
-</p>
+## Live demo · Secure Enterprise Assistant
 
-<p align="center">
-  <a href="./secure-enterprise-mcp/README.md">Secure Enterprise MCP</a> •
-  <a href="./privacy-hr-pipeline/README.md">Privacy Engineering</a> •
-  <a href="./privacy-audit-system/README.md">Audit and Data Lineage</a> •
-  <a href="./capstone/README.md">UC Berkeley MIDS Capstone</a>
-</p>
+A permission-aware AI assistant for questions about synthetic enterprise documents. It checks the caller’s permissions before retrieval or model invocation.
 
-# AI Security Portfolio
+
+> **[Open the live Secure Enterprise Assistant on AWS →](https://se-725d89ea2fa848e3a3877e63d7e74069.ecs.us-east-1.on.aws)**
+>
+> Ask **“What is the incident response process?”** The demo runs as a simulated restricted user. Select **Ask** to see access denied before the model is called. The interface displays *“The request was denied or could not be completed.”*
+
+**What happens for an authorized analyst?** In a separate local test, the same question returned a cited Amazon Bedrock Nova Micro answer. The browser displayed four references from one incident-response document: three knowledge graph facts and one retrieved passage. A request ID connected the answer to its audit record. An unrelated question returned insufficient evidence without invoking the model.
+
+### How it works
+
+- The Streamlit interface calls the Python MCP server over stdio. The server checks tool scopes against a declarative policy and restricts retrieval to trusted documents.
+- The RAG workflow combines bounded lexical retrieval with source-linked graph facts, validates citations, and records request outcomes in structured audit events.
+- The hosted interface runs in a non-root Docker container on AWS Fargate, with a private ECR image and CloudWatch logs. The merged project passed 43 automated tests.
+- A separate in-memory approval store binds each expiring, single-use approval to a principal, tool, document, and destination. Connecting it to an outbound action is future work.
+
+[Project walkthrough](./secure-enterprise-mcp/README.md) · [Security model](./secure-enterprise-mcp/SECURITY.md) · [Architecture and design](./secure-enterprise-mcp/DESIGN.md)
+
+## About the portfolio
 
 I explore how enterprise AI systems can enforce access boundaries, protect sensitive data,
 and produce evidence of their behavior. This portfolio brings together independent
@@ -31,41 +40,12 @@ they are separately documented projects, not a single integrated platform.
 
 | Project | Core question | Current scope |
 | --- | --- | --- |
-| [Secure Enterprise MCP](./secure-enterprise-mcp/README.md) | What may an agent's caller do, and where is that decision enforced? | Working search/read demo with scope authorization, policy enforcement, audit logging, and container deployment |
+| [Secure Enterprise Assistant](./secure-enterprise-mcp/README.md) | What may an agent's caller do, and where is that decision enforced? | Live restricted-user demo, scope-based tool authorization, graph-grounded RAG, and request-level audit events |
 | [Privacy-Preserving HR Analytics](./privacy-hr-pipeline/README.md) | How can sensitive data remain useful while reducing disclosure risk? | Synthetic-data experiments with generalization, suppression, privacy checks, and noisy aggregate queries |
 | [Audit Logging and Data Lineage](./privacy-audit-system/README.md) | What happened to the data, and how can its history be traced? | Structured audit events, artifact lineage, upstream/downstream traversal, and integrity validation |
 | [MIDS Capstone: Secure Agent Execution](./capstone/README.md) | How can a shared platform execute user-submitted agent workloads with controlled access? | Documentation of my implemented backend, identity integration, execution infrastructure, and evaluation pipeline |
 
-## 1. Secure Enterprise MCP
-
-A security-focused Model Context Protocol implementation that enforces tool access
-in application code, independently of model behavior.
-
-- **Access controls:** principal scopes, declarative YAML tool policy, fail-closed
-  authorization, trusted/quarantined data separation, and path traversal protection.
-- **Execution:** MCP client and server communicate over stdio as separate processes
-  inside a non-root Docker container. The analyst can search and read; the restricted
-  user can search but is denied read access.
-- **Evidence and CI:** structured authorization audit events, Python tests, Docker
-  builds, and container smoke checks for allowed and denied requests.
-- **Cloud infrastructure:** Terraform configuration for ECR, ECS Fargate, networking,
-  execution IAM, and CloudWatch logging. The project documents successful Fargate
-  runs for both demo identities and separate local Kubernetes Job validation.
-- **Approval primitive:** an in-memory store binds expiring, single-use approvals to
-  an exact principal, tool, document, and destination, with lifecycle audit events.
-
-**Current boundary:** identity selection is simulated; it does not authenticate the
-caller. The approval store is not yet connected to an outbound MCP tool or an
-authenticated human approval interface. The Fargate deployment remains an on-demand
-stdio demo, not a network-accessible MCP service.
-
-**Stack:** Python, MCP, YAML, Docker, Terraform, AWS ECR/ECS Fargate, CloudWatch, Kubernetes.
-
-[Explore the project](./secure-enterprise-mcp/README.md) ·
-[Security model](./secure-enterprise-mcp/SECURITY.md) ·
-[Architecture and design](./secure-enterprise-mcp/DESIGN.md)
-
-## 2. Privacy-Preserving HR Analytics Pipeline
+## Privacy-Preserving HR Analytics Pipeline
 
 An independent privacy engineering project using synthetic employee data to examine
 privacy and analytical utility together.
@@ -85,7 +65,7 @@ they do not establish a production privacy guarantee or compliance certification
 
 [Explore the privacy pipeline](./privacy-hr-pipeline/README.md)
 
-## 3. Audit Logging and Data Lineage System
+## Audit Logging and Data Lineage System
 
 A companion project for recording data access and transformation history in the
 HR privacy workflow, connecting privacy operations with inspectable evidence.
@@ -107,7 +87,7 @@ pipeline. Recording a stated purpose is evidence, not purpose-based access enfor
 [Explore audit and lineage](./privacy-audit-system/README.md) ·
 [Databricks practice](./privacy-audit-system/databricks/README.md)
 
-## 4. UC Berkeley MIDS Capstone — Secure Agent Execution Architecture
+## UC Berkeley MIDS Capstone — Secure Agent Execution Architecture
 
 Security and backend architecture developed as part of the UC Berkeley MIDS
 capstone project for a platform that executed browser-based AI agent workloads.
